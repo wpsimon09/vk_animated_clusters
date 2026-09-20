@@ -34,6 +34,7 @@ public:
 private:
   bool initShaders(Resources& res, Scene& scene, const RendererConfig& config);
 
+
   struct Shaders
   {
     shaderc::SpvCompilationResult clustersMesh;

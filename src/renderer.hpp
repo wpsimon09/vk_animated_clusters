@@ -60,6 +60,7 @@ public:
   virtual ~Renderer() {};  // Defined only so that inherited classes also have virtual destructors. Use deinit().
   virtual void updatedFrameBuffer(Resources& res) {};
 
+
   struct ResourceUsageInfo
   {
     size_t rtBlasMemBytes{};

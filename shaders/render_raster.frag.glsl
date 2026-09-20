@@ -99,7 +99,7 @@ void main()
   const float ambientLight  = 1.f;
 
   out_Color     = shading(push.instanceID, IN.wPos, wNormal, visClusterID, overHeadLight, ambientLight);
-  out_Color.xyz = IN.meshletColor;
+  out_Color.xyz = (out_Color.xyz * 0.6) + IN.meshletColor;
 #if DEBUG_VISUALIZATION
   if(view.doWireframe != 0 || (view.visFilterInstanceID == push.instanceID && view.visFilterClusterID == IN.clusterID))
   {

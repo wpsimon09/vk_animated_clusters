@@ -29,6 +29,7 @@
 
 namespace animatedclusters {
 
+
 bool Renderer::initBasicShaders(Resources& res, Scene& scene, const RendererConfig& config)
 {
   res.compileShader(m_basicShaders.animComputeVertices, VK_SHADER_STAGE_COMPUTE_BIT, "animupdate_vertices.comp.glsl");
