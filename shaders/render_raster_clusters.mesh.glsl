@@ -149,7 +149,7 @@ void main()
 
     if(vert <= vertMax)
     {
-      uint meshletID = gl_LocalInvocationID.x;
+      uint meshletID = gl_WorkGroupID.x;
       uint hash      = meshletID * 747796405u + 2891336453u;
       vec3 color     = vec3((hash & 0xFF) / 255.0, ((hash >> 8) & 0xFF) / 255.0, ((hash >> 16) & 0xFF) / 255.0);
 

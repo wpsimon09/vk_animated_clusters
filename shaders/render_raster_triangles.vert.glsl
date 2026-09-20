@@ -32,7 +32,8 @@
 layout(push_constant) uniform pushData
 {
   uint instanceID;
-} push;
+}
+push;
 
 layout(scalar, binding = BINDINGS_FRAME_UBO, set = 0) uniform frameConstantsBuffer
 {
@@ -51,11 +52,14 @@ layout(scalar, binding = BINDINGS_RENDERINSTANCES_SSBO, set = 0) buffer renderIn
 
 ////////////////////////////////////////////
 
-layout(location=0) out Interpolants {
-  vec3 wPos;
-  vec3 wNormal;
+layout(location = 0) out Interpolants
+{
+  vec3      wPos;
+  vec3      wNormal;
+  vec3      meshletColor;
   flat uint clusterID;
-} OUT;
+}
+OUT;
 
 ////////////////////////////////////////////
 
@@ -63,19 +67,19 @@ void main()
 {
   vec3s_in oPositions = vec3s_in(instances[push.instanceID].positions);
   vec3s_in oNormals   = vec3s_in(instances[push.instanceID].normals);
-  
+
   mat4 worldMatrix = instances[push.instanceID].worldMatrix;
-  
+
   vec3 oPos = oPositions.d[gl_VertexIndex];
-  vec4 wPos = worldMatrix * vec4(oPos,1.0f);
-  
+  vec4 wPos = worldMatrix * vec4(oPos, 1.0f);
+
   mat3 worldMatrixIT = transpose(inverse(mat3(worldMatrix)));
-  
+
   gl_Position = view.viewProjMatrix * wPos;
   OUT.wPos    = wPos.xyz;
-  
+
   vec3 oNormal = oNormals.d[gl_VertexIndex];
   OUT.wNormal  = normalize(worldMatrixIT * oNormal);
-  
+
   OUT.clusterID = 0;
 }
