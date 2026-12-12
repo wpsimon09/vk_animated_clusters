@@ -19,6 +19,36 @@
                 "isDefault": true
             },
             "problemMatcher": "$gcc"
+        },
+        {
+            "label": "CMake Configure Release (Max Performance)",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "command": "cmake",
+            "args": [
+                "--preset",
+                "linux-release-perf"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake Build Release (Max Performance)",
+            "type": "shell",
+            "icon": {"color": "terminal.ansiYellow", "id": "rocket"},
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "linux-release-perf"
+            ],
+            "dependsOn": "CMake Configure Release (Max Performance)",
+            "group": "build",
+            "problemMatcher": "$gcc"
         }
     ]
 }

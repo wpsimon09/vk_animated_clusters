@@ -17,9 +17,11 @@
 * SPDX-License-Identifier: Apache-2.0
 */
 
+#include <exception>
 #include <fmt/format.h>
 #include <nvutils/file_operations.hpp>
 #include <nvgui/camera.hpp>
+#include <stdexcept>
 
 #include "animatedclusters.hpp"
 
@@ -328,7 +330,6 @@ void AnimatedClusters::onAttach(nvapp::Application* app)
 
 
   // Initialize core components
-
   m_profilerGpuTimer.init(m_profilerTimeline, app->getDevice(), app->getPhysicalDevice(), app->getQueue(0).familyIndex, true);
   m_resources.init(app->getDevice(), app->getPhysicalDevice(), app->getInstance(), app->getQueue(0));
 
@@ -481,6 +482,17 @@ void AnimatedClusters::handleChanges()
     m_info.profilerManager->resetFrameSections(8);
   }
 }
+
+
+Renderer& AnimatedClusters::GetRenderer()
+{
+  if(m_renderer)
+  {
+    return *m_renderer;
+  }
+  throw std::runtime_error("Renderer not found !");
+}
+
 
 void AnimatedClusters::onRender(VkCommandBuffer cmd)
 {

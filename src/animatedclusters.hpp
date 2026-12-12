@@ -109,8 +109,9 @@ public:
     BuildMode blasBuildMode                 = BuildMode::BUILD_FAST_BUILD;
     uint32_t  clusterPositionTruncationBits = 0;
 
-    uint32_t gridCopies = 1;
-    uint32_t gridConfig = 13;
+    uint32_t collectFrames = 30;
+    uint32_t gridCopies    = 1;
+    uint32_t gridConfig    = 13;
 
     bool autoResetTimers = false;
   };
@@ -203,6 +204,8 @@ private:
   void adjustSceneClusterConfig();
   void updatedClusterConfig();
   void handleChanges();
+
+  Renderer& GetRenderer();
 
   float decodePickingDepth(const shaderio::Readback& readback);
   bool  isPickingValid(const shaderio::Readback& readback);

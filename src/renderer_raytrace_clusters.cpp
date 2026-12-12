@@ -163,6 +163,8 @@ bool RendererRayTraceClusters::init(Resources& res, Scene& scene, const Renderer
 {
   m_config = config;
 
+  m_performanceGatherer = performance_gatherer("Render raytracing clusters");
+
   if(!initShaders(res, scene, config))
     return false;
 
@@ -208,6 +210,7 @@ bool RendererRayTraceClusters::init(Resources& res, Scene& scene, const Renderer
 
 void RendererRayTraceClusters::render(VkCommandBuffer primary, Resources& res, Scene& scene, const FrameConfig& frame, nvvk::ProfilerGpuTimer& profiler)
 {
+  Renderer::render(primary, res, scene, frame, profiler);
   vkCmdUpdateBuffer(primary, res.m_commonBuffers.frameConstants.buffer, 0, sizeof(shaderio::FrameConstants),
                     (const uint32_t*)&frame.frameConstants);
   vkCmdFillBuffer(primary, res.m_commonBuffers.readBack.buffer, 0, sizeof(shaderio::Readback), 0);

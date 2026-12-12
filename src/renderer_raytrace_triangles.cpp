@@ -115,6 +115,8 @@ bool RendererRayTraceTriangles::init(Resources& res, Scene& scene, const Rendere
 {
   m_config = config;
 
+  m_performanceGatherer = performance_gatherer("Render ray trace triangles");
+
   if(!initShaders(res, scene, config))
     return false;
 
@@ -201,6 +203,8 @@ bool RendererRayTraceTriangles::init(Resources& res, Scene& scene, const Rendere
 
 void RendererRayTraceTriangles::render(VkCommandBuffer primary, Resources& res, Scene& scene, const FrameConfig& frame, nvvk::ProfilerGpuTimer& profiler)
 {
+  Renderer::render(primary, res, scene, frame, profiler);
+
   if(m_config.doAnimation)
   {
     updateAnimation(primary, res, scene, frame, profiler);

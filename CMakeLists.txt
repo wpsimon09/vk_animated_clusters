@@ -30,7 +30,9 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/shaders)
 # Executable
 #
 
-add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${SHADER_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${SHADER_FILES}
+  src/performance_gatherer.hpp
+  src/performance_gatherer.cpp)
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT ${PROJECT_NAME})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

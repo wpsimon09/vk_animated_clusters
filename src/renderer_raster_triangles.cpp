@@ -19,6 +19,7 @@
 
 #include <fmt/format.h>
 
+#include "performance_gatherer.hpp"
 #include "renderer.hpp"
 #include "../shaders/shaderio.h"
 
@@ -74,6 +75,9 @@ bool RendererRasterTriangles::initShaders(Resources& res, Scene& scene, const Re
 
 bool RendererRasterTriangles::init(Resources& res, Scene& scene, const RendererConfig& config)
 {
+
+  m_performanceGatherer = performance_gatherer("Render raster triangles");
+
   VkDevice device = res.m_device;
 
   m_config = config;
@@ -129,6 +133,8 @@ bool RendererRasterTriangles::init(Resources& res, Scene& scene, const RendererC
 
 void RendererRasterTriangles::render(VkCommandBuffer primary, Resources& res, Scene& scene, const FrameConfig& frame, nvvk::ProfilerGpuTimer& profiler)
 {
+  Renderer::render(primary, res, scene, frame, profiler);
+
   if(m_config.doAnimation)
   {
     updateAnimation(primary, res, scene, frame, profiler);

@@ -33,6 +33,21 @@
     },
 
     {
+      "name": "linux-release-perf",
+      "displayName": "Linux Release (Max Performance)",
+      "description": "Release build tuned for this machine: -O3, -march=native, LTO",
+      "inherits": "linux-release",
+      "binaryDir": "${sourceDir}/out/release-perf/linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG -march=native -mtune=native",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG -march=native -mtune=native",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "CMAKE_POLICY_DEFAULT_CMP0069": "NEW"
+      }
+    },
+
+    {
       "name": "windows-debug",
       "displayName": "Windows Visual Studio 2026",
       "description": "Windows development build using Visual Studio 2026",
@@ -73,6 +88,12 @@
       "name": "linux-release",
       "displayName": "Build Linux Release",
       "configurePreset": "linux-release"
+    },
+
+    {
+      "name": "linux-release-perf",
+      "displayName": "Build Linux Release (Max Performance)",
+      "configurePreset": "linux-release-perf"
     },
 
     {

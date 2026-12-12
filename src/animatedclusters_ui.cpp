@@ -119,6 +119,7 @@ void AnimatedClusters::viewportUI(ImVec2 corner)
 
 void AnimatedClusters::onUIRender()
 {
+
   ImGuiWindow* viewport = ImGui::FindWindowByName("Viewport");
 
   if(viewport)
@@ -192,6 +193,49 @@ void AnimatedClusters::onUIRender()
                  "layout grid config encoded in 6 bits: 0..2 bit enabled axis, 3..5 bit enabled rotation");
     PE::end();
   }
+
+  if(ImGui::CollapsingHeader("Collectable profiler", nullptr))  // default closed
+  {
+    auto& performanceGather = GetRenderer().get_performance_gather();
+    PE::begin("##profiler");
+    PE::InputInt("Collect frames", (int*)&performanceGather.get_num_frames_to_collect(), 1, 16,
+                 ImGuiInputTextFlags_EnterReturnsTrue, "how many frames to collect when start is pressed");
+
+    if(performanceGather.is_running())
+    {
+      ImGui::BeginDisabled();
+    }
+
+    if(ImGui::Button("Start"))
+    {
+      performanceGather.start();
+    }
+
+    if(performanceGather.is_running())
+    {
+      ImGui::EndDisabled();
+    }
+
+    ImGui::SameLine();
+
+    if(performanceGather.is_running())
+    {
+      if(ImGui::Button("Stop"))
+      {
+        performanceGather.stop();
+      }
+    }
+
+    if(performanceGather.is_running())
+    {
+      ImGui::Text("Collected frames %i", performanceGather.get_num_collected_frames());
+      ImGui::ProgressBar(performanceGather.progress());
+    }
+
+    PE::end();
+  }
+
+
   if(ImGui::CollapsingHeader("Rendering", nullptr, ImGuiTreeNodeFlags_DefaultOpen))
   {
     PE::begin("##Rendering");
