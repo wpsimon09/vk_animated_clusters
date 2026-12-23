@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug - Launch LeprosyEngine_SandBox",
+            "name": "Debug (Development only) - Launch vk_animated_clusters",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/_bin/Debug/vk_animated_clusters",

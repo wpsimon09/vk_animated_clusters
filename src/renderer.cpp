@@ -43,20 +43,6 @@ bool Renderer::initBasicShaders(Resources& res, Scene& scene, const RendererConf
   return true;
 }
 
-void Renderer::render(VkCommandBuffer primary, Resources& res, Scene& scene, const FrameConfig& frame, nvvk::ProfilerGpuTimer& profiler)
-{
-  if(m_performanceGatherer.is_running())
-  {
-    m_performanceGatherer.next_frame();
-  }
-}
-
-
-performance_gatherer& Renderer::get_performance_gather()
-{
-  return m_performanceGatherer;
-}
-
 void Renderer::initBasics(Resources& res, Scene& scene, const RendererConfig& config)
 {
   m_resourceUsageInfo = {};

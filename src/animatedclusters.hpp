@@ -27,6 +27,7 @@
 #include <nvvk/profiler_vk.hpp>
 #include <nvgui/enum_registry.hpp>
 
+#include "performance_gatherer.hpp"
 #include "renderer.hpp"
 
 
@@ -191,6 +192,9 @@ private:
   RendererConfig            m_rendererConfig;
   RendererConfig            m_rendererConfigLast;
 
+  // lives here (not in the renderer) so it survives renderer rebuilds, e.g. when the scene copy count changes
+  performance_gatherer m_performanceGatherer;
+
   bool initScene(const std::filesystem::path& filePath);
   void setSceneCamera(const std::filesystem::path& filePath);
   void deinitScene();
@@ -204,6 +208,7 @@ private:
   void adjustSceneClusterConfig();
   void updatedClusterConfig();
   void handleChanges();
+  void collectPerformanceData();
 
   Renderer& GetRenderer();
 

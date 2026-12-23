@@ -97,8 +97,7 @@ bool RendererRasterClusters::init(Resources& res, Scene& scene, const RendererCo
 {
   VkDevice device = res.m_device;
 
-  m_config              = config;
-  m_performanceGatherer = performance_gatherer("Render raster clusters");
+  m_config = config;
 
   if(!initShaders(res, scene, config))
     return false;
@@ -158,8 +157,6 @@ bool RendererRasterClusters::init(Resources& res, Scene& scene, const RendererCo
 
 void RendererRasterClusters::render(VkCommandBuffer primary, Resources& res, Scene& scene, const FrameConfig& frame, nvvk::ProfilerGpuTimer& profiler)
 {
-  Renderer::render(primary, res, scene, frame, profiler);
-
   if(m_config.doAnimation)
   {
     updateAnimation(primary, res, scene, frame, profiler);

@@ -252,6 +252,9 @@ void AnimatedClusters::initRenderer(RendererType rtype)
   }
 
   m_rendererFboChangeID = m_resources.m_fboChangeID;
+
+  // the first frames of a new renderer still see stale timers/readback and contain the initial builds
+  m_performanceGatherer.notify_renderer_changed();
 }
 
 
@@ -494,6 +497,30 @@ Renderer& AnimatedClusters::GetRenderer()
 }
 
 
+void AnimatedClusters::collectPerformanceData()
+{
+  if(!m_performanceGatherer.is_running() || !m_renderer || !m_scene)
+    return;
+
+  shaderio::Readback readback;
+  m_resources.getReadbackData(readback);
+
+  const Renderer::ResourceUsageInfo usage  = m_renderer->getResourceUsage();
+  const uint64_t                    copies = m_rendererConfig.numSceneCopies;
+
+  frame_data data{};
+  data.sceneCopies = int(copies);
+  data.buildTime   = get_gpu_time("AS Build/Refit", m_profilerTimeline);
+  data.traceTime   = get_gpu_time("Render", m_profilerTimeline);
+  data.memoryConsumption =
+      float(readback.blasesSize + readback.clustersSize + usage.rtTlasMemBytes + usage.rtOtherMemBytes) / (1024.0f * 1024.0f);  // MiB
+  data.triangleCount = uint64_t(m_scene->m_numTriangles) * copies;
+  data.clusterCount  = uint64_t(m_scene->m_numClusters) * copies;
+  data.blasCount     = int(m_renderer->getNumRenderInstances());  // adjust per renderer if needed
+
+  m_performanceGatherer.collect_frame(data);
+}
+
 void AnimatedClusters::onRender(VkCommandBuffer cmd)
 {
   double time = m_clock.getSeconds();
@@ -613,6 +640,10 @@ void AnimatedClusters::onRender(VkCommandBuffer cmd)
       float tany           = hi.y / fabsf(hi.z);
       hbaoView.halfFovyTan = tany;
     }
+
+    // gathers results of already completed frames (timers and readback lag by the frames in flight),
+    // so this has to happen after m_resources.beginFrame() selected the readback cycle slot
+    collectPerformanceData();
 
     m_renderer->render(cmd, m_resources, *m_scene, m_frameConfig, m_profilerGpuTimer);
   }

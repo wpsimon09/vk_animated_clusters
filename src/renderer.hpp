@@ -24,7 +24,6 @@
 #include <nvvk/acceleration_structures.hpp>
 #include <nvvk/compute_pipeline.hpp>
 
-#include "performance_gatherer.hpp"
 #include "resources.hpp"
 #include "scene.hpp"
 
@@ -61,9 +60,6 @@ public:
   virtual ~Renderer() {};  // Defined only so that inherited classes also have virtual destructors. Use deinit().
   virtual void updatedFrameBuffer(Resources& res) {};
 
-  void                  startPerformanceGather();
-  performance_gatherer& get_performance_gather();
-
   struct ResourceUsageInfo
   {
     size_t rtBlasMemBytes{};
@@ -79,6 +75,7 @@ public:
   };
 
   inline ResourceUsageInfo getResourceUsage() const { return m_resourceUsageInfo; };
+  inline size_t            getNumRenderInstances() const { return m_renderInstances.size(); }
 
 protected:
   bool initBasicShaders(Resources& res, Scene& scene, const RendererConfig& config);
@@ -126,8 +123,6 @@ protected:
   nvvk::AccelerationStructure                 m_tlas;
 
   ResourceUsageInfo m_resourceUsageInfo{};
-
-  performance_gatherer m_performanceGatherer;
 };
 
 std::unique_ptr<Renderer> makeRendererRasterTriangles();

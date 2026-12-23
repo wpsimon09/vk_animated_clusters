@@ -194,27 +194,50 @@ void AnimatedClusters::onUIRender()
     PE::end();
   }
 
+  auto& performanceGather = m_performanceGatherer;
+
+  // Grow the scene while collecting: once a step has all its frames, add one scene copy.
+  // Changing gridCopies makes handleChanges() rebuild the renderer, which restarts the gatherer's warm-up.
+  // Kept outside the collapsing header so the sweep keeps going when the header is closed.
+  if(performanceGather.is_step_complete())
+  {
+    m_tweak.gridCopies++;
+    performanceGather.next_step();
+  }
+
   if(ImGui::CollapsingHeader("Collectable profiler", nullptr))  // default closed
   {
-    auto& performanceGather = GetRenderer().get_performance_gather();
     PE::begin("##profiler");
-    PE::InputInt("Collect frames", (int*)&performanceGather.get_num_frames_to_collect(), 1, 16,
-                 ImGuiInputTextFlags_EnterReturnsTrue, "how many frames to collect when start is pressed");
+    PE::InputInt("Collect frames", &performanceGather.get_num_frames_to_collect(), 1, 16,
+                 ImGuiInputTextFlags_EnterReturnsTrue, "how many frames to collect in total when start is pressed");
+    PE::InputInt("Frames per step", &performanceGather.get_frames_per_step(), 1, 16, ImGuiInputTextFlags_EnterReturnsTrue,
+                 "how many frames to collect per scene copy count before another copy is added");
+    PE::InputInt("Warm-up frames", &performanceGather.get_warmup_frames(), 1, 16, ImGuiInputTextFlags_EnterReturnsTrue,
+                 "frames skipped after every scene change / renderer rebuild (stale timers, initial builds, GPU clocks)");
 
-    if(performanceGather.is_running())
-    {
-      ImGui::BeginDisabled();
-    }
-
+    ImGui::BeginDisabled(performanceGather.is_running());
     if(ImGui::Button("Start"))
     {
-      performanceGather.start();
+      const char* rendererName = "not set";
+      switch(m_tweak.renderer)
+      {
+        case RENDERER_RASTER_TRIANGLES:
+          rendererName = "Render raster triangles";
+          break;
+        case RENDERER_RASTER_CLUSTERS:
+          rendererName = "Render raster clusters";
+          break;
+        case RENDERER_RAYTRACE_TRIANGLES:
+          rendererName = "Render ray trace triangles";
+          break;
+        case RENDERER_RAYTRACE_CLUSTERS:
+          rendererName = "Render raytracing clusters";
+          break;
+      }
+      performanceGather.start(rendererName);
+      m_tweak.gridCopies = 1;
     }
-
-    if(performanceGather.is_running())
-    {
-      ImGui::EndDisabled();
-    }
+    ImGui::EndDisabled();
 
     ImGui::SameLine();
 
@@ -228,6 +251,15 @@ void AnimatedClusters::onUIRender()
 
     if(performanceGather.is_running())
     {
+      ImGui::Text("Scene copies %u", uint32_t(m_tweak.gridCopies));
+      if(performanceGather.is_warming_up())
+      {
+        ImGui::Text("Warming up...");
+      }
+      else
+      {
+        ImGui::Text("Step frames %i / %i", performanceGather.get_num_step_frames(), performanceGather.get_frames_per_step());
+      }
       ImGui::Text("Collected frames %i", performanceGather.get_num_collected_frames());
       ImGui::ProgressBar(performanceGather.progress());
     }
